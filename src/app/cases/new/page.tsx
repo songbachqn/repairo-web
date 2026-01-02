@@ -61,10 +61,30 @@ export default function CreateCasePage() {
     }
 
     const handleMediaSubmit = async (media: MediaItem[]) => {
-        // Proceed to Analysis (Mock for now, or redirect to dashboard)
-        toast.success("Media uploaded. Case ready for analysis!")
-        router.push('/')
-        router.refresh()
+        try {
+            if (!caseId) return
+
+            // Trigger analysis
+            toast.info("Analyzing your case...")
+
+            const response = await fetch('/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ caseId }),
+            })
+
+            if (!response.ok) {
+                throw new Error('Analysis request failed')
+            }
+
+            toast.success("Analysis complete!")
+            router.push(`/cases/${caseId}`)
+            router.refresh()
+        } catch (error) {
+            console.error(error)
+            toast.error("Analysis failed, but your case is saved.")
+            router.push('/')
+        }
     }
 
     return (
