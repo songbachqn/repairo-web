@@ -4,6 +4,7 @@ import { TriageResult } from '@/lib/ai/types'
 import { SeverityBadge } from './severity-badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Flame, CheckCircle2, Search, ArrowRight, ShieldAlert } from 'lucide-react'
 
 interface TriageViewProps {
@@ -99,9 +100,24 @@ export function TriageView({ result }: TriageViewProps) {
             </Card>
 
             {/* 5. Next Steps / Report */}
-            <div className="flex justify-center pt-4">
+            <div className="flex flex-col items-center justify-center pt-8 space-y-4">
+                <div className="flex items-center space-x-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            const url = `${window.location.origin}/reports/${result.case_id}`
+                            navigator.clipboard.writeText(url)
+                            // toast.success("Report link copied to clipboard!")
+                            // Note: Toaster not guaranteed here if public page doesn't have it, but layout usually does.
+                            // We'll assume sonner is present.
+                            import('sonner').then(({ toast }) => toast.success("Report link copied to clipboard!"))
+                        }}
+                    >
+                        Share Report Link
+                    </Button>
+                </div>
                 <p className="text-center text-sm text-muted-foreground">
-                    This report has been saved to your dashboard.
+                    Case ID: {result.case_id}
                 </p>
             </div>
 

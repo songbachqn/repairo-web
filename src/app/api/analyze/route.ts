@@ -51,6 +51,9 @@ export async function POST(request: Request) {
             mediaPaths
         )
 
+        // Attach ID for UI
+        result.case_id = caseId
+
         // Save results
         const { error: saveError } = await supabase.from('triage_results').insert({
             case_id: caseId,

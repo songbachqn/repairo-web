@@ -1,7 +1,6 @@
 import { AIProvider, TriageResult } from './types'
 import { MockAIProvider } from './mock-provider'
-
-// In the next slice, we will import OpenAIProvider
+import { OpenAIProvider } from './openai-provider'
 
 export class AIService {
     private provider: AIProvider
@@ -12,9 +11,7 @@ export class AIService {
         const useRealAI = process.env.ENABLE_REAL_AI === 'true' && process.env.OPENAI_API_KEY
 
         if (useRealAI) {
-            // this.provider = new OpenAIProvider()
-            console.log('Real AI requested but not yet implemented. Using Mock.')
-            this.provider = new MockAIProvider()
+            this.provider = new OpenAIProvider()
         } else {
             this.provider = new MockAIProvider()
         }
