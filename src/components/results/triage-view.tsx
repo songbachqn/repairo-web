@@ -5,6 +5,7 @@ import { SeverityBadge } from './severity-badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { QuoteForm } from '@/components/results/quote-form'
 import { Flame, CheckCircle2, Search, ArrowRight, ShieldAlert } from 'lucide-react'
 
 interface TriageViewProps {
@@ -115,6 +116,8 @@ export function TriageView({ result }: TriageViewProps) {
                     >
                         Share Report Link
                     </Button>
+
+                    {result.case_id && <QuoteForm caseId={result.case_id} />}
                 </div>
                 <p className="text-center text-sm text-muted-foreground">
                     Case ID: {result.case_id}
