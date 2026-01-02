@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { StepCategory } from '@/components/create-case/step-category'
 import { StepDetails } from '@/components/create-case/step-details'
+import { StepMedia, type MediaItem } from '@/components/create-case/step-media'
 import { type CategoryFormValues, type DetailsFormValues } from '@/lib/validations/case'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
@@ -14,6 +15,7 @@ export default function CreateCasePage() {
     const supabase = createClient()
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState<Partial<CategoryFormValues & DetailsFormValues>>({})
+    const [caseId, setCaseId] = useState<string | undefined>(undefined)
     const [loading, setLoading] = useState(false)
 
     const handleCategorySubmit = (data: CategoryFormValues) => {
@@ -33,6 +35,8 @@ export default function CreateCasePage() {
                 return
             }
 
+            // Check if we are updating an existing draft or creating new
+            // For now, simple creation
             const response = await fetch('/api/cases', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -43,19 +47,24 @@ export default function CreateCasePage() {
                 throw new Error('Failed to create case')
             }
 
-            const { id } = await response.json()
-            toast.success("Case draft created!")
+            const caseData = await response.json()
+            setCaseId(caseData.id)
+            toast.success("Case draft created! Please upload photos.")
+            setStep(3)
 
-            // Navigate to the case view (or next step/media upload) - for now back to dashboard or stay here
-            // Ideally next slice handles media, so we might want to just redirect for now or move to a "Step 3"
-            router.push('/') // Temporary: go back to dashboard until we have the full flow
-            router.refresh()
         } catch (error) {
             console.error(error)
             toast.error("Failed to create case. Please try again.")
         } finally {
             setLoading(false)
         }
+    }
+
+    const handleMediaSubmit = async (media: MediaItem[]) => {
+        // Proceed to Analysis (Mock for now, or redirect to dashboard)
+        toast.success("Media uploaded. Case ready for analysis!")
+        router.push('/')
+        router.refresh()
     }
 
     return (
@@ -72,10 +81,12 @@ export default function CreateCasePage() {
                     <CardTitle>
                         {step === 1 && "Select Category"}
                         {step === 2 && "Describe the Issue"}
+                        {step === 3 && "Upload Media"}
                     </CardTitle>
                     <CardDescription>
                         {step === 1 && "Choose the type of repair needed so we can guide you."}
                         {step === 2 && "Provide details to help our AI diagnose the problem."}
+                        {step === 3 && "Upload at least one photo of the issue."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -91,6 +102,13 @@ export default function CreateCasePage() {
                             onBack={() => setStep(1)}
                             defaultValues={formData}
                             loading={loading}
+                        />
+                    )}
+                    {step === 3 && (
+                        <StepMedia
+                            caseId={caseId}
+                            onBack={() => setStep(2)}
+                            onComplete={handleMediaSubmit}
                         />
                     )}
                 </CardContent>

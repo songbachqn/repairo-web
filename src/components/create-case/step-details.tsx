@@ -54,11 +54,6 @@ export function StepDetails({ defaultValues, onBack, onNext, loading }: StepDeta
                     )}
                 />
 
-                {/* Placeholder for Media Upload Component - to be implemented in next slice */}
-                <div className="rounded-md border border-dashed p-6 text-center text-muted-foreground">
-                    <p>Media Upload (Photo/Video) will go here</p>
-                </div>
-
                 <div className="flex justify-between">
                     <Button type="button" variant="outline" onClick={onBack} disabled={loading}>
                         Back
